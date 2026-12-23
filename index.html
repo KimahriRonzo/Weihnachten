@@ -1,0 +1,412 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weihnachts-Tresor – Geheimer Code</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display für festliche Überschriften, Inter für gute Lesbarkeit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --christmas-red: #7f1d1d;
+      --christmas-green: #14532d;
+      --christmas-gold: #d4af37;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1b4332 0%, #0f291e 45%, #2b0f14 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-festive {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Schneefall-Container */
+    #snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.8);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.9;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(110vh) translateX(25px);
+        opacity: 0;
+      }
+    }
+
+    /* Wackel-Animation bei falschem Code */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.45s ease-in-out;
+    }
+
+    /* Sanftes Einblenden der Überraschung */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Goldener Rahmen */
+    .gold-border {
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 25px rgba(212, 175, 55, 0.12);
+    }
+
+    /* Konfetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="text-stone-100 flex items-center justify-center p-4 sm:p-6 relative">
+
+  <!-- Sanfter Schneefall im Hintergrund -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Konfetti-Canvas für die Erfolgsanimation -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Hauptkarte -->
+  <main class="relative z-10 w-full max-w-md mx-auto">
+    <div id="card-container" class="bg-stone-950/75 backdrop-blur-md rounded-3xl p-6 sm:p-8 gold-border transition-all duration-500">
+
+      <!-- Ansicht 1: Code-Eingabe -->
+      <section id="lock-screen" class="flex flex-col items-center text-center space-y-6">
+        <!-- Festliches Schloss-Icon (Inline SVG) -->
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-900 to-red-700 border border-amber-400/60 flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs uppercase tracking-[0.25em] text-amber-300/90 font-semibold">Weihnachts-Überraschung</p>
+          <h1 class="font-festive text-3xl sm:text-4xl font-bold text-amber-100">Weihnachts-Tresor</h1>
+          <p class="text-sm sm:text-base text-stone-300 leading-relaxed">
+            Gebt den 6-stelligen Code ein, um eure Überraschung freizuschalten.
+          </p>
+        </div>
+
+        <!-- Formular -->
+        <form id="code-form" class="w-full space-y-4" novalidate>
+          <div id="input-wrapper" class="relative">
+            <label for="code-input" class="sr-only">6-stelliger Code</label>
+            <input
+              id="code-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="6"
+              autocomplete="off"
+              placeholder="••••••"
+              class="w-full text-center text-3xl sm:text-4xl font-bold tracking-[0.35em] py-4 px-4 rounded-2xl bg-stone-900/90 border-2 border-amber-500/40 text-amber-200 placeholder-stone-600 focus:outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 transition-all"
+            />
+          </div>
+
+          <!-- Fehlermeldung -->
+          <p id="error-message" class="hidden text-sm font-medium text-red-400 bg-red-950/60 border border-red-500/30 rounded-xl py-2.5 px-4" role="alert">
+            Der Code ist leider falsch. Versucht es noch einmal!
+          </p>
+
+          <!-- Button -->
+          <button
+            type="submit"
+            class="w-full py-4 px-6 rounded-2xl font-semibold text-base sm:text-lg text-stone-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-amber-200 hover:to-yellow-300 active:scale-[0.98] shadow-lg shadow-amber-900/30 transition-all cursor-pointer"
+          >
+            Code prüfen
+          </button>
+        </form>
+
+        <p class="text-xs text-stone-400">
+          Tipp: Nur die 6 Ziffern eures gelösten Rätsels eingeben.
+        </p>
+      </section>
+
+      <!-- Ansicht 2: Erfolg & Bild-Überraschung -->
+      <section id="success-screen" class="hidden flex-col items-center text-center space-y-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-600 border border-amber-300/70 flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs uppercase tracking-[0.25em] text-emerald-300 font-semibold">Tresor geöffnet</p>
+          <h2 class="font-festive text-2xl sm:text-3xl font-bold text-amber-100">
+            Frohe Weihnachten! Der Code ist richtig!
+          </h2>
+          <p class="text-sm text-stone-300">
+            Herzlichen Glückwunsch – hier ist eure Überraschung:
+          </p>
+        </div>
+
+        <!-- Schön gerahmtes Bild -->
+        <div class="w-full rounded-2xl p-2 bg-gradient-to-br from-amber-300/70 via-red-800/60 to-amber-500/70 shadow-2xl">
+          <div class="rounded-xl overflow-hidden bg-stone-900 aspect-[4/3] flex items-center justify-center relative">
+            <img
+              id="surprise-image"
+              src="image_adae96.jpg"
+              alt="Weihnachts-Überraschung"
+              class="w-full h-full object-cover"
+              onerror="handleImageFallback()"
+            />
+            <!-- Platzhalter-Overlay, falls image_adae96.jpg nicht im selben Ordner liegt -->
+            <div id="image-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-stone-900/95 space-y-3">
+              <svg class="w-10 h-10 text-amber-300/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
+              </svg>
+              <p class="text-sm text-stone-200 font-medium">
+                Bild <span class="text-amber-300">image_adae96.jpg</span> nicht gefunden.
+              </p>
+              <p class="text-xs text-stone-400">
+                Lege das Bild in denselben Ordner wie diese Datei oder wähle es hier manuell aus:
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option zum manuellen Auswählen/Tauschen des Bildes -->
+        <div class="w-full flex flex-col sm:flex-row gap-3 justify-center items-center pt-1">
+          <label for="image-upload" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-medium cursor-pointer transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Eigenes Bild auswählen
+          </label>
+          <input id="image-upload" type="file" accept="image/*" class="hidden" />
+
+          <button
+            id="reset-btn"
+            type="button"
+            class="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-300 text-xs sm:text-sm font-medium transition-all cursor-pointer"
+          >
+            Tresor schließen
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Dezente Fußzeile -->
+    <p class="text-center text-xs text-stone-400/70 mt-4">
+      Frohe Weihnachten &amp; viel Freude beim Entdecken 🎄
+    </p>
+  </main>
+
+  <script>
+    const CORRECT_CODE = "541326";
+
+    const codeForm = document.getElementById("code-form");
+    const codeInput = document.getElementById("code-input");
+    const inputWrapper = document.getElementById("input-wrapper");
+    const errorMessage = document.getElementById("error-message");
+    const lockScreen = document.getElementById("lock-screen");
+    const successScreen = document.getElementById("success-screen");
+    const surpriseImage = document.getElementById("surprise-image");
+    const imageFallback = document.getElementById("image-fallback");
+    const imageUpload = document.getElementById("image-upload");
+    const resetBtn = document.getElementById("reset-btn");
+
+    // Nur Ziffern im Eingabefeld zulassen
+    codeInput.addEventListener("input", () => {
+      codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 6);
+      if (!errorMessage.classList.contains("hidden")) {
+        errorMessage.classList.add("hidden");
+      }
+    });
+
+    // Code prüfen
+    codeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = codeInput.value.trim();
+
+      if (entered === CORRECT_CODE) {
+        errorMessage.classList.add("hidden");
+        lockScreen.classList.add("hidden");
+        successScreen.classList.remove("hidden");
+        successScreen.classList.add("flex", "animate-pop-in");
+        launchConfetti();
+      } else {
+        errorMessage.classList.remove("hidden");
+        inputWrapper.classList.remove("animate-shake");
+        void inputWrapper.offsetWidth; // Reflow erzwingen, damit die Animation erneut startet
+        inputWrapper.classList.add("animate-shake");
+        codeInput.focus();
+      }
+    });
+
+    // Fallback, falls image_adae96.jpg lokal nicht direkt geladen werden kann
+    function handleImageFallback() {
+      surpriseImage.classList.add("hidden");
+      imageFallback.classList.remove("hidden");
+    }
+
+    // Manuelles Auswählen des Bildes ermöglichen
+    imageUpload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        surpriseImage.src = event.target.result;
+        surpriseImage.classList.remove("hidden");
+        imageFallback.classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Tresor wieder schließen
+    resetBtn.addEventListener("click", () => {
+      successScreen.classList.add("hidden");
+      successScreen.classList.remove("flex", "animate-pop-in");
+      lockScreen.classList.remove("hidden");
+      codeInput.value = "";
+      errorMessage.classList.add("hidden");
+      codeInput.focus();
+    });
+
+    // Sanften Schneefall erzeugen
+    function createSnowflakes() {
+      const container = document.getElementById("snow-container");
+      const flakes = ["❄", "❅", "❆", "•"];
+      const count = 35;
+
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement("span");
+        flake.className = "snowflake";
+        flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.fontSize = (Math.random() * 12 + 8) + "px";
+        flake.style.animationDuration = (Math.random() * 8 + 7) + "s";
+        flake.style.animationDelay = (Math.random() * 8) + "s";
+        flake.style.opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
+        container.appendChild(flake);
+      }
+    }
+
+    // Festliche Konfetti-Animation
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#d4af37", "#facc15", "#b91c1c", "#15803d", "#fef3c7", "#ffffff"];
+      const particles = [];
+
+      for (let i = 0; i < 140; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          r: Math.random() * 6 + 3,
+          dx: (Math.random() - 0.5) * 14,
+          dy: Math.random() * -12 - 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tilt: Math.random() * 10,
+          tiltSpeed: Math.random() * 0.1 + 0.04,
+          gravity: 0.25,
+          opacity: 1
+        });
+      }
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+
+        particles.forEach((p) => {
+          if (p.opacity <= 0) return;
+          active = true;
+          p.x += p.dx;
+          p.y += p.dy;
+          p.dy += p.gravity;
+          p.tilt += p.tiltSpeed;
+          if (frame > 50) {
+            p.opacity -= 0.015;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(p.opacity, 0);
+          ctx.fillStyle = p.color;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.tilt);
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+
+        frame++;
+        if (active) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      animate();
+    }
+
+    window.addEventListener("load", () => {
+      createSnowflakes();
+    });
+
+    window.addEventListener("resize", () => {
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
+```
